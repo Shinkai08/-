@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人主页 | 18岁倒计时</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #111;
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            /* 背景改为深蓝紫渐变，不再是死黑 */
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a0845 100%);
+        }
+
+        /* 玻璃拟态卡片 - 调整透明度和阴影以适应新背景 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px 0 rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* 进度条样式 */
+        .progress-bar-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 12px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #ff00cc, #3333ff);
+            height: 100%;
+            border-radius: 999px;
+            width: 0%;
+            transition: width 1.5s ease-out;
+            box-shadow: 0 0 15px rgba(51, 51, 255, 0.6);
+        }
+
+        .social-link {
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            transform: scale(1.2);
+            color: #ff00cc;
+            text-shadow: 0 0 10px rgba(255, 0, 204, 0.5);
+        }
+
+        .avatar-glow {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .avatar-glow:hover {
+            box-shadow: 0 0 30px rgba(255, 0, 204, 0.5);
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="canvas-container"></div>
+
+    <main class="glass-card p-8 md:p-12 rounded-3xl w-11/12 max-w-md text-center z-10 relative">
+
+        <!-- 头像 -->
+        <div class="relative w-32 h-32 mx-auto mb-6">
+            < img src="https://api.dicebear.com/9.x/notionists/svg?seed=Felix&backgroundColor=b6e3f4" alt="Avatar"
+                class="w-full h-full rounded-full object-cover border-4 border-white/10 avatar-glow bg-white/5">
+                <div class="absolute bottom-2 right-2 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+        </div>
+
+        <!-- 个人信息 -->
+        <h1 class="text-4xl font-bold mb-2 tracking-wide text-white drop-shadow-lg">你的名字</h1>
+        <p class="text-gray-300 text-sm mb-8 font-light leading-relaxed">
+            <span class="bg-white/10 px-2 py-1 rounded text-xs mr-1">DESIGNER</span>
+            <span class="bg-white/10 px-2 py-1 rounded text-xs">DEVELOPER</span>
+            <br><br>
+            2008年出生的梦想家 <br>
+            "向着星辰与大海前进"
+        </p>
+
+        <!-- 倒计时 -->
+        <div class="mb-10 text-left bg-black/20 p-4 rounded-xl border border-white/5">
+            <div class="flex justify-between text-xs text-gray-300 mb-2 font-bold">
+                <span>LEVEL 18 LOADING...</span>
+                <span id="percentage-text" class="text-pink-400">0%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+
+            <!-- 原有的起止年份标记 -->
+            <div class="flex justify-between mt-2 text-[10px] text-gray-500 font-mono uppercase">
+                <span>2008.06.17</span>
+                <span>Target: 2026.06.17</span>
+            </div>
+
+            <!-- 新增：详细倒计时小行 -->
+            <div id="detailed-countdown"
+                class="text-center mt-2 text-xs font-mono text-green-400 tracking-widest border-t border-white/5 pt-2">
+                计算中...
+            </div>
+        </div>
+
+        <!-- 社交 -->
+        <div class="flex justify-center gap-8 text-2xl text-white/80">
+            <a href=" " target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.douyin.com" target="_blank" class="social-link"><i class="fab fa-tiktok"></i></a>
+            <a href="#" onclick="showWeChat()" class="social-link"><i class="fab fa-weixin"></i></a>
+            <a href="#" onclick="showQQ()" class="social-link"><i class="fab fa-qq"></i></a>
+        </div>
+    </main>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- 逻辑部分 ---
+        function updateProgress() {
+            const birthDate = new Date('2008-06-17T00:00:00');
+            const targetDate = new Date('2026-06-17T00:00:00');
+            const now = new Date();
+
+            const totalDuration = targetDate - birthDate;
+            const currentDuration = now - birthDate;
+            let percentage = (currentDuration / totalDuration) * 100;
+
+            if (percentage > 100) percentage = 100;
+            if (percentage < 0) percentage = 0;
+
+            const timeLeft = targetDate - now;
+
+            // 详细时间计算
+            const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+            document.getElementById('progress-fill').style.width = percentage.toFixed(4) + '%';
+            document.getElementById('percentage-text').innerText = percentage.toFixed(4) + '%'; // 增加小数位让跳动更明显
+
+            // 更新详细倒计时
+            const detailedText = document.getElementById('detailed-countdown');
+            if (timeLeft > 0) {
+                // 补零函数，例如 9 变成 09
+                const format = (n) => n < 10 ? `0${n}` : n;
+                detailedText.innerHTML = `还有 ${days}天 <span class="text-white">${format(hours)}</span>时 <span class="text-white">${format(minutes)}</span>分 <span class="text-white">${format(seconds)}</span>秒`;
+            } else {
+                detailedText.innerText = `LEVEL UP! 已达成 18 岁成就`;
+                detailedText.style.color = '#ff00cc';
+            }
+        }
+        updateProgress();
+        setInterval(updateProgress, 1000);
+
+        window.showWeChat = () => alert("WeChat ID: YourWeChatID");
+        window.showQQ = () => alert("QQ: 123456789");
+
+
+        // --- 新的 Three.js 场景设计 ---
+        const scene = new THREE.Scene();
+        // 给场景添加雾效，颜色与 CSS 背景渐变的中间色匹配，使物体淡出更自然
+        scene.fog = new THREE.FogExp2(0x2a0845, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // --- 1. 创建多种几何形状 ---
+        const geometries = [
+            new THREE.BoxGeometry(1, 1, 1),           // 正方体
+            new THREE.ConeGeometry(0.8, 1.5, 4),      // 锥体 (金字塔)
+            new THREE.TorusGeometry(0.8, 0.3, 16, 100), // 甜甜圈
+            new THREE.OctahedronGeometry(1),          // 八面体
+            new THREE.SphereGeometry(0.8, 32, 32)     // 球体
+        ];
+
+        // 颜色调色板 (赛博朋克/霓虹色系)
+        const colors = [
+            0xFF00CC, // 粉色
+            0x3333FF, // 蓝色
+            0x00FF99, // 绿色
+            0xFFCC00, // 黄色
+            0x00FFFF  // 青色
+        ];
+
+        const shapes = [];
+        const shapeCount = 80; // 增加数量
+
+        for (let i = 0; i < shapeCount; i++) {
+            // 随机选择形状
+            const randomGeo = geometries[Math.floor(Math.random() * geometries.length)];
+
+            // 随机选择颜色
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+            // 使用 Standard 材质以获得光影效果
+            const material = new THREE.MeshStandardMaterial({
+                color: randomColor,
+                roughness: 0.4,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const mesh = new THREE.Mesh(randomGeo, material);
+
+            // 随机分布在空间中
+            mesh.position.x = (Math.random() - 0.5) * 80;
+            mesh.position.y = (Math.random() - 0.5) * 80;
+            mesh.position.z = (Math.random() - 0.5) * 50 - 10; // 稍微往后放一点
+
+            // 随机大小
+            const scale = Math.random() * 1.5 + 0.5;
+            mesh.scale.set(scale, scale, scale);
+
+            // 随机旋转
+            mesh.rotation.x = Math.random() * Math.PI;
+            mesh.rotation.y = Math.random() * Math.PI;
+
+            // 动画属性
+            mesh.userData = {
+                rotSpeedX: (Math.random() - 0.5) * 0.02,
+                rotSpeedY: (Math.random() - 0.5) * 0.02,
+                floatSpeed: (Math.random() * 0.02) + 0.005,
+                initialY: mesh.position.y
+            };
+
+            scene.add(mesh);
+            shapes.push(mesh);
+        }
+
+        // --- 2. 灯光设置 (关键) ---
+        const ambientLight = new THREE.AmbientLight(0x404040, 3); // 基础环境光
+        scene.add(ambientLight);
+
+        // 蓝色定向光
+        const dirLight1 = new THREE.DirectionalLight(0x3333ff, 2);
+        dirLight1.position.set(10, 10, 5);
+        scene.add(dirLight1);
+
+        // 粉色点光源 (增加氛围)
+        const pointLight = new THREE.PointLight(0xff00cc, 3, 50);
+        pointLight.position.set(-10, -10, 10);
+        scene.add(pointLight);
+
+        camera.position.z = 20;
+
+        // --- 3. 动画循环 ---
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.05;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.05;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // 相机视差效果
+            camera.position.x += (mouseX * 0.2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            // 物体运动
+            shapes.forEach(mesh => {
+                // 自转
+                mesh.rotation.x += mesh.userData.rotSpeedX;
+                mesh.rotation.y += mesh.userData.rotSpeedY;
+
+                // 漂浮
+                mesh.position.y += mesh.userData.floatSpeed;
+
+                // 循环逻辑
+                if (mesh.position.y > 40) {
+                    mesh.position.y = -40;
+                }
+            });
+
+            // 整体场景缓慢旋转
+            scene.rotation.z += 0.0005;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+
+</html>
