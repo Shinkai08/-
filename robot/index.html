@@ -1,0 +1,1354 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人主页 | 18岁倒计时</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #111;
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a0845 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px 0 rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-bar-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 12px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #ff6b00, #ffaa00, #ff8c00);
+            height: 100%;
+            border-radius: 999px;
+            width: 0%;
+            transition: width 1.5s ease-out;
+            box-shadow: 0 0 15px rgba(255, 140, 0, 0.6);
+        }
+
+        /* 等距投影社交图标样式 */
+        .social-card {
+            max-width: fit-content;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-content: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .social-card ul {
+            padding: 0.5rem;
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            flex-direction: row;
+            margin: 0;
+        }
+
+        .social-card ul li {
+            cursor: pointer;
+        }
+
+        .social-svg {
+            transition: all 0.3s;
+            padding: 0.8rem;
+            height: 50px;
+            width: 50px;
+            border-radius: 100%;
+            color: rgb(255, 174, 0);
+            fill: currentColor;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.3),
+                inset 0 0 5px rgba(255, 255, 255, 0.5), 0 5px 5px rgba(0, 0, 0, 0.164);
+        }
+
+        .social-text {
+            opacity: 0;
+            border-radius: 5px;
+            padding: 5px;
+            transition: all 0.3s;
+            color: rgb(255, 174, 0);
+            background-color: rgba(255, 255, 255, 0.3);
+            position: absolute;
+            z-index: 9999;
+            font-size: 12px;
+            white-space: nowrap;
+            box-shadow: -5px 0 1px rgba(153, 153, 153, 0.2),
+                -10px 0 1px rgba(153, 153, 153, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.3),
+                inset 0 0 5px rgba(255, 255, 255, 0.5), 0 5px 5px rgba(0, 0, 0, 0.082);
+        }
+
+        .iso-pro {
+            transition: 0.5s;
+            position: relative;
+        }
+
+        .iso-pro:hover a > .social-svg {
+            transform: translate(10px, -10px);
+            border-radius: 100%;
+        }
+
+        .iso-pro:hover .social-text {
+            opacity: 1;
+            transform: translate(20px, -2px) skew(-5deg);
+        }
+
+        .iso-pro:hover .social-svg {
+            transform: translate(5px, -5px);
+        }
+
+        .iso-pro span {
+            opacity: 0;
+            position: absolute;
+            color: #ff00cc;
+            border-color: #ff00cc;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.3),
+                inset 0 0 5px rgba(255, 255, 255, 0.5), 0 5px 5px rgba(0, 0, 0, 0.164);
+            border-radius: 50%;
+            transition: all 0.3s;
+            height: 50px;
+            width: 50px;
+        }
+
+        .iso-pro:hover span {
+            opacity: 1;
+        }
+
+        .iso-pro:hover span:nth-child(1) {
+            opacity: 0.2;
+        }
+
+        .iso-pro:hover span:nth-child(2) {
+            opacity: 0.4;
+            transform: translate(3px, -3px);
+        }
+
+        .iso-pro:hover span:nth-child(3) {
+            opacity: 0.6;
+            transform: translate(6px, -6px);
+        }
+
+        .avatar-glow {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .avatar-glow:hover {
+            box-shadow: 0 0 30px rgba(255, 0, 204, 0.5);
+        }
+
+        /* 画廊样式 */
+        .gallery-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .gallery-item.active {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: #ff00cc;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* 画廊切换按钮 */
+        .gallery-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 16px;
+        }
+
+        .gallery-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .gallery-nav-btn.prev {
+            left: 10px;
+        }
+
+        .gallery-nav-btn.next {
+            right: 10px;
+        }
+
+        /* 移动端导航切换 */
+        .radio-input input {
+            display: none;
+        }
+
+        .radio-input {
+            --container_width: 250px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            border-radius: 10px;
+            background-color: #212121;
+            color: #eee;
+            width: var(--container_width);
+            overflow: hidden;
+            border: 2px solid #fff;
+        }
+
+        .radio-input label {
+            width: 100%;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+            font-weight: 600;
+            letter-spacing: -1px;
+            font-size: 14px;
+        }
+
+        .selection {
+            display: none;
+            position: absolute;
+            height: 100%;
+            width: calc(var(--container_width) / 2);
+            z-index: 0;
+            left: 0;
+            top: 0;
+            transition: 0.15s ease;
+        }
+
+        .radio-input label:has(input:checked) {
+            color: #fff;
+        }
+
+        .radio-input label:nth-child(1):has(input:checked)~.selection {
+            background-color: #080;
+            display: inline-block;
+            transform: translateX(0);
+        }
+
+        .radio-input label:nth-child(2):has(input:checked)~.selection {
+            background-color: #fd0;
+            display: inline-block;
+            transform: translateX(calc(var(--container_width) / 2));
+        }
+
+        /* Z2 天气卡片样式 */
+        .weather-card {
+            width: 100%;
+            max-width: 320px;
+            height: 180px;
+            position: relative;
+            padding: 20px;
+            background: radial-gradient(178.94% 106.41% at 26.42% 106.41%, #FFF7B1 0%, rgba(255, 255, 255, 0) 71.88%), #FFFFFF;
+            box-shadow: 0px 155px 62px rgba(0, 0, 0, 0.01), 0px 87px 52px rgba(0, 0, 0, 0.05), 0px 39px 39px rgba(0, 0, 0, 0.09), 0px 10px 21px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            transition: all 0.8s cubic-bezier(0.15, 0.83, 0.66, 1);
+            cursor: pointer;
+            margin: 0 auto 20px auto;
+        }
+
+        .weather-card:hover {
+            transform: scale(1.05);
+        }
+
+        .weather-container {
+            width: 200px;
+            height: 200px;
+            position: absolute;
+            right: -25px;
+            top: -40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.55);
+        }
+
+        .cloud {
+            width: 250px;
+        }
+
+        .front {
+            padding-top: 45px;
+            margin-left: 25px;
+            display: inline;
+            position: absolute;
+            z-index: 11;
+            animation: clouds 8s infinite;
+            animation-timing-function: ease-in-out;
+        }
+
+        .back {
+            margin-top: -30px;
+            margin-left: 150px;
+            z-index: 12;
+            animation: clouds 12s infinite;
+            animation-timing-function: ease-in-out;
+        }
+
+        .right-front {
+            width: 45px;
+            height: 45px;
+            border-radius: 50% 50% 50% 0%;
+            background-color: #4c9beb;
+            display: inline-block;
+            margin-left: -25px;
+            z-index: 5;
+        }
+
+        .left-front {
+            width: 65px;
+            height: 65px;
+            border-radius: 50% 50% 0% 50%;
+            background-color: #4c9beb;
+            display: inline-block;
+            z-index: 5;
+        }
+
+        .right-back {
+            width: 50px;
+            height: 50px;
+            border-radius: 50% 50% 50% 0%;
+            background-color: #4c9beb;
+            display: inline-block;
+            margin-left: -20px;
+            z-index: 5;
+        }
+
+        .left-back {
+            width: 30px;
+            height: 30px;
+            border-radius: 50% 50% 0% 50%;
+            background-color: #4c9beb;
+            display: inline-block;
+            z-index: 5;
+        }
+
+        .sun {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(to right, #fcbb04, #fffc00);
+            border-radius: 60px;
+            display: inline;
+            position: absolute;
+        }
+
+        .sunshine {
+            animation: sunshines 2s infinite;
+        }
+
+        @keyframes sunshines {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            100% {
+                transform: scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        @keyframes clouds {
+            0% {
+                transform: translateX(15px);
+            }
+            50% {
+                transform: translateX(0px);
+            }
+            100% {
+                transform: translateX(15px);
+            }
+        }
+
+        .weather-header {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .weather-header span:first-child {
+            word-break: break-all;
+            font-weight: 800;
+            font-size: 13px;
+            line-height: 135%;
+            color: rgba(87, 77, 51, 0.66);
+        }
+
+        .weather-header span:last-child {
+            font-weight: 700;
+            font-size: 12px;
+            line-height: 135%;
+            color: rgba(87, 77, 51, 0.33);
+        }
+
+        .temp {
+            position: absolute;
+            left: 20px;
+            bottom: 10px;
+            font-weight: 700;
+            font-size: 48px;
+            line-height: 58px;
+            color: rgba(87, 77, 51, 1);
+        }
+
+        .temp-scale {
+            width: 70px;
+            height: 30px;
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+        }
+
+        .temp-scale span {
+            font-weight: 700;
+            font-size: 11px;
+            line-height: 134.49%;
+            color: rgba(87, 77, 51, 0.66);
+        }
+
+        /* Z3 服务器动画样式 */
+        .server-svg {
+            width: 120px;
+            height: auto;
+        }
+
+        .server-svg .estrobo_animation {
+            animation: floatAndBounce 4s infinite ease-in-out, strobe 0.8s infinite;
+        }
+
+        .server-svg .estrobo_animationV2 {
+            animation: floatAndBounce 4s infinite ease-in-out, strobev2 0.8s infinite;
+        }
+
+        .server-svg #float_server {
+            animation: floatAndBounce 4s infinite ease-in-out;
+        }
+
+        @keyframes floatAndBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes strobe {
+            0%, 50%, 100% {
+                fill: #17e300;
+            }
+            25%, 75% {
+                fill: #17e300b4;
+            }
+        }
+
+        @keyframes strobev2 {
+            0%, 50%, 100% {
+                fill: rgb(255, 95, 74);
+            }
+            25%, 75% {
+                fill: rgb(16, 53, 115);
+            }
+        }
+
+        /* 头像区域布局 */
+        .avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .avatar-section {
+                justify-content: center;
+            }
+            .server-svg {
+                width: 100px;
+            }
+        }
+
+        /* 库拉索时间显示 */
+        .curacao-time {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 12px;
+        }
+
+        .curacao-time .time-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .curacao-time .time-display {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff6b00, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Segoe UI', monospace;
+            text-shadow: none;
+            filter: drop-shadow(0 0 10px rgba(255, 140, 0, 0.5));
+            letter-spacing: 2px;
+        }
+
+        .curacao-time .time-zone {
+            font-size: 10px;
+            color: rgba(255, 140, 0, 0.6);
+        }
+
+        /* 音乐播放按钮 */
+        .music-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.3), rgba(255, 170, 0, 0.3));
+            border: 2px solid rgba(255, 140, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 50;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.3);
+        }
+
+        .music-button:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.5), rgba(255, 170, 0, 0.5));
+            box-shadow: 0 0 30px rgba(255, 140, 0, 0.6);
+        }
+
+        .music-button.playing {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.7), rgba(255, 170, 0, 0.7));
+            border-color: #ff8c00;
+            box-shadow: 0 0 40px rgba(255, 140, 0, 0.8);
+            animation: musicPulse 1s ease-in-out infinite;
+        }
+
+        .music-button i {
+            font-size: 24px;
+            color: #ff8c00;
+            transition: all 0.3s ease;
+        }
+
+        .music-button.playing i {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 140, 0, 1);
+        }
+
+        @keyframes musicPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 40px rgba(255, 140, 0, 0.8);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 50px rgba(255, 140, 0, 1);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .music-button {
+                bottom: 100px;
+                width: 48px;
+                height: 48px;
+            }
+            .music-button i {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="canvas-container"></div>
+
+    <main class="glass-card p-8 md:p-12 rounded-3xl w-11/12 max-w-md lg:max-w-5xl text-center z-10 relative lg:flex lg:flex-row lg:items-center lg:gap-12">
+
+        <!-- 左侧：个人信息 -->
+        <div id="left-column" class="lg:flex-1 lg:text-left">
+            <!-- 头像 + 服务器动画 -->
+            <div class="avatar-section">
+                <div class="relative w-32 h-32 flex-shrink-0">
+                    <img src="robotcat.jpg" alt="Avatar"
+                        class="w-full h-full rounded-full object-cover border-4 border-white/10 avatar-glow bg-white/5">
+                </div>
+                <!-- Z3 服务器动画 -->
+                <svg class="server-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 477 578">
+                    <g filter="url(#filter0_i_163_1030)">
+                        <path fill="#E9E9E9" d="M235.036 304.223C236.949 303.118 240.051 303.118 241.964 304.223L470.072 435.921C473.898 438.13 473.898 441.712 470.072 443.921L247.16 572.619C242.377 575.38 234.623 575.38 229.84 572.619L6.92817 443.921C3.10183 441.712 3.10184 438.13 6.92817 435.921L235.036 304.223Z"></path>
+                    </g>
+                    <path stroke="white" d="M235.469 304.473C237.143 303.506 239.857 303.506 241.531 304.473L469.639 436.171C473.226 438.242 473.226 441.6 469.639 443.671L246.727 572.369C242.183 574.992 234.817 574.992 230.273 572.369L7.36118 443.671C3.77399 441.6 3.774 438.242 7.36119 436.171L235.469 304.473Z"></path>
+                    <path stroke="white" fill="#C3CADC" d="M234.722 321.071C236.396 320.105 239.111 320.105 240.785 321.071L439.477 435.786C443.064 437.857 443.064 441.215 439.477 443.286L240.785 558.001C239.111 558.967 236.396 558.967 234.722 558.001L36.0304 443.286C32.4432 441.215 32.4432 437.857 36.0304 435.786L234.722 321.071Z"></path>
+                    <path fill="#4054B2" d="M234.521 366.089C236.434 364.985 239.536 364.985 241.449 366.089L406.439 461.346L241.247 556.72C239.333 557.825 236.231 557.825 234.318 556.72L69.3281 461.463L234.521 366.089Z"></path>
+                    <path fill="#30439B" d="M237.985 364.089L237.984 556.972C236.144 556.941 235.082 556.717 233.13 556.043L69.3283 461.463L237.985 364.089Z"></path>
+                    <path fill="url(#paint0_linear_163_1030)" d="M36.2146 117.174L237.658 0.435217V368.615C236.541 368.598 235.686 368.977 233.885 370.124L73.1836 463.678L39.2096 444.075C37.0838 442.229 36.285 440.981 36.2146 438.027V117.174Z" id="float_server"></path>
+                    <path fill="url(#paint1_linear_163_1030)" d="M439.1 116.303L237.657 0.435568V368.616C238.971 368.585 239.822 369.013 241.43 370.135L403.64 462.925L436.128 444.089C437.832 442.715 438.975 441.147 439.1 439.536V116.303Z" id="float_server"></path>
+                    <path stroke="url(#paint3_linear_163_1030)" fill="url(#paint2_linear_163_1030)" d="M240.452 226.082L408.617 323.172C412.703 325.531 412.703 329.355 408.617 331.713L240.452 428.803C238.545 429.904 235.455 429.904 233.548 428.803L65.3832 331.713C61.298 329.355 61.298 325.531 65.3832 323.172L233.548 226.082C235.455 224.982 238.545 224.982 240.452 226.082Z" id="float_server"></path>
+                    <path fill="#5B6CA2" d="M408.896 332.123L241.489 428.775C240.013 429.68 238.557 430.033 236.934 430.033V464.518C238.904 464.518 239.366 464.169 241.489 463.233L408.896 366.58C411.372 365.292 412.125 363.262 412.312 361.317C412.312 361.317 412.312 326.583 412.312 327.722C412.312 328.86 411.42 330.514 408.896 332.123Z" id="float_server"></path>
+                    <path fill="url(#paint4_linear_163_1030)" d="M65.084 331.984L232.379 428.571C233.882 429.619 235.101 430.005 236.934 430.005V464.523C234.656 464.523 234.285 464.215 232.379 463.214L65.084 366.442C62.4898 365 61.6417 362.992 61.6699 361.29V327.125C61.6899 329.24 62.4474 330.307 65.084 331.984Z" id="float_server"></path>
+                    <path fill="#27C6FD" d="M88.3522 317.406L232.415 400.581C234.202 401.464 234.866 401.688 236.335 401.769V411.35C235.356 411.35 234.086 411.271 232.415 410.334L88.3522 327.159C86.3339 325.941 85.496 325.157 85.4707 323.256V313.486L88.3522 317.406Z" id="float_server"></path>
+                    <path fill="#27C6FD" d="M384.318 317.504L240.254 400.679C238.914 401.444 238.295 401.688 236.335 401.769V411.35C237.315 411.35 238.704 411.27 240.236 410.333L384.318 327.257C386.457 326.15 387.151 325.303 387.258 323.287V313.976C386.768 315.446 386.21 316.354 384.318 317.504Z" id="float_server"></path>
+                    <path stroke="url(#paint6_linear_163_1030)" fill="url(#paint5_linear_163_1030)" d="M240.452 169.141L408.617 266.231C412.703 268.59 412.703 272.414 408.617 274.772L240.452 371.862C238.545 372.962 235.455 372.962 233.548 371.862L65.3832 274.772C61.298 272.414 61.298 268.59 65.3832 266.231L233.548 169.141C235.455 168.04 238.545 168.04 240.452 169.141Z" id="float_server"></path>
+                    <path fill="#5B6CA2" d="M408.896 275.182L241.489 371.834C240.013 372.739 238.557 373.092 236.934 373.092V407.577C238.904 407.577 239.366 407.229 241.489 406.292L408.896 309.64C411.372 308.352 412.125 306.321 412.312 304.376C412.312 304.376 412.312 269.642 412.312 270.781C412.312 271.92 411.42 273.573 408.896 275.182Z" id="float_server"></path>
+                    <path fill="url(#paint7_linear_163_1030)" d="M65.084 275.043L232.379 371.63C233.882 372.678 235.101 373.064 236.934 373.064V407.582C234.656 407.582 234.285 407.274 232.379 406.273L65.084 309.501C62.4898 308.059 61.6417 306.051 61.6699 304.349V270.184C61.6899 272.299 62.4474 273.366 65.084 275.043Z" id="float_server"></path>
+                    <path stroke="url(#paint10_linear_163_1030)" fill="url(#paint9_linear_163_1030)" d="M241.59 90.5623L409.756 187.652C413.842 190.011 413.842 193.835 409.756 196.194L241.59 293.284C239.684 294.384 236.593 294.384 234.687 293.284L66.5219 196.194C62.4367 193.835 62.4367 190.011 66.5219 187.652L234.687 90.5623C236.593 89.4616 239.684 89.4616 241.59 90.5623Z" id="float_server"></path>
+                    <path fill="url(#paint11_linear_163_1030)" d="M234.357 135.83C236.535 134.573 240.068 134.573 242.246 135.83L331.995 187.647C336.352 190.163 336.352 194.242 331.995 196.757L242.246 248.574C240.068 249.832 236.535 249.832 234.357 248.574L144.608 196.757C140.25 194.242 140.25 190.163 144.608 187.647L234.357 135.83Z" id="float_server"></path>
+                    <path fill="#494F76" d="M102.895 359.589L97.9976 356.762V380.07L102.895 382.897V359.589Z" id="float_server"></path>
+                    <path fill="#313654" d="M102.895 359.619L98.3394 356.989V379.854L102.895 382.484V359.619Z" class="estrobo_animation"></path>
+                    <path fill="#494F76" d="M78.9793 345.923L74.0823 343.096V366.37L78.9793 369.198V345.923Z" id="float_server"></path>
+                    <path fill="#494F76" d="M86.9512 350.478L82.0542 347.651V370.959L86.9512 373.787V350.478Z" id="float_server"></path>
+                    <path fill="#494F76" d="M94.9229 355.034L90.0259 352.206V375.515L94.9229 378.342V355.034Z" id="float_server"></path>
+                    <path fill="#313654" d="M94.9227 355.064L90.3674 352.434V375.299L94.9227 377.929V355.064Z" class="estrobo_animation"></path>
+                    <path fill="#313654" d="M78.9794 345.954L74.4241 343.324V366.188L78.9794 368.818V345.954Z" class="estrobo_animationV2"></path>
+                    <path fill="#494F76" d="M102.553 301.281L97.656 298.454V321.762L102.553 324.59V301.281Z" id="float_server"></path>
+                    <path fill="#313654" d="M102.553 301.312L97.9976 298.682V321.546L102.553 324.176V301.312Z" class="estrobo_animation"></path>
+                    <path fill="#494F76" d="M78.6377 287.615L73.7407 284.788V308.063L78.6377 310.89V287.615Z" id="float_server"></path>
+                    <path fill="#494F76" d="M86.6094 292.171L81.7124 289.343V312.652L86.6094 315.479V292.171Z" id="float_server"></path>
+                    <path fill="#494F76" d="M94.5811 296.726L89.6841 293.899V317.207L94.5811 320.034V296.726Z" id="float_server"></path>
+                    <path fill="#313654" d="M94.5812 296.756L90.0259 294.126V316.991L94.5812 319.621V296.756Z" class="estrobo_animationV2"></path>
+                    <path stroke-width="3" stroke="#27C6FD" d="M380.667 192.117V181.97C380.667 179.719 383.055 178.27 385.052 179.309L409.985 192.282C410.978 192.799 411.601 193.825 411.601 194.943V301.113C411.601 302.642 409.953 303.606 408.62 302.856L399.529 297.742" id="float_server"></path>
+                    <path stroke-width="3" stroke="#27C6FD" d="M94.7234 192.117V180.306C94.7234 179.214 94.1301 178.208 93.1744 177.68L70.5046 165.152C68.5052 164.047 66.0536 165.493 66.0536 167.778V185.326" id="float_server"></path>
+                    <ellipse fill="#27C6FD" ry="1.50894" rx="1.50894" cy="192.117" cx="380.667" id="float_server"></ellipse>
+                    <ellipse fill="#27C6FD" ry="1.50894" rx="1.50894" cy="192.117" cx="94.7235" id="float_server"></ellipse>
+                    <defs>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="336.055" x2="294.366" y1="60.1113" x1="135.05" id="paint0_linear_163_1030">
+                            <stop stop-opacity="0.01" stop-color="white" offset="0.305"></stop>
+                            <stop stop-color="#4054B2" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="335.208" x2="180.935" y1="59.2405" x1="340.265" id="paint1_linear_163_1030">
+                            <stop stop-opacity="0.01" stop-color="white" offset="0.305"></stop>
+                            <stop stop-color="#4054B2" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="420.619" x2="88.5367" y1="327.152" x1="412.313" id="paint2_linear_163_1030">
+                            <stop stop-color="#313654"></stop>
+                            <stop stop-color="#313654" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="211.092" x2="168.239" y1="426.799" x1="236.934" id="paint3_linear_163_1030">
+                            <stop stop-color="#7281B8"></stop>
+                            <stop stop-color="#333952" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="349.241" x2="232.379" y1="349.241" x1="65.0839" id="paint4_linear_163_1030">
+                            <stop stop-color="#7281B8"></stop>
+                            <stop stop-color="#5D6EA4" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="363.678" x2="88.5367" y1="270.211" x1="412.313" id="paint5_linear_163_1030">
+                            <stop stop-color="#313654"></stop>
+                            <stop stop-color="#313654" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="154.15" x2="168.239" y1="369.858" x1="236.934" id="paint6_linear_163_1030">
+                            <stop stop-color="#7281B8"></stop>
+                            <stop stop-color="#333952" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="292.3" x2="232.379" y1="292.3" x1="65.0839" id="paint7_linear_163_1030">
+                            <stop stop-color="#7281B8"></stop>
+                            <stop stop-color="#5D6EA4" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="191.599" x2="67.1602" y1="191.633" x1="413.451" id="paint9_linear_163_1030">
+                            <stop stop-color="#5F6E99"></stop>
+                            <stop stop-color="#465282" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="191.599" x2="63.6601" y1="191.599" x1="417.16" id="paint10_linear_163_1030">
+                            <stop stop-color="#7281B8"></stop>
+                            <stop stop-color="#333952" offset="1"></stop>
+                        </linearGradient>
+                        <linearGradient gradientUnits="userSpaceOnUse" y2="243.221" x2="156.734" y1="191.633" x1="335.442" id="paint11_linear_163_1030">
+                            <stop stop-color="#313654"></stop>
+                            <stop stop-color="#313654" offset="1"></stop>
+                        </linearGradient>
+                        <filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="275.295" width="468.883" y="303.394" x="4.05835" id="filter0_i_163_1030">
+                            <feFlood result="BackgroundImageFix" flood-opacity="0"></feFlood>
+                            <feBlend result="shape" in2="BackgroundImageFix" in="SourceGraphic" mode="normal"></feBlend>
+                            <feColorMatrix result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" type="matrix" in="SourceAlpha"></feColorMatrix>
+                            <feOffset dy="4"></feOffset>
+                            <feGaussianBlur stdDeviation="2"></feGaussianBlur>
+                            <feComposite k3="1" k2="-1" operator="arithmetic" in2="hardAlpha"></feComposite>
+                            <feColorMatrix values="0 0 0 0 0.220833 0 0 0 0 0.220833 0 0 0 0 0.220833 0 0 0 1 0" type="matrix"></feColorMatrix>
+                            <feBlend result="effect1_innerShadow_163_1030" in2="shape" mode="normal"></feBlend>
+                        </filter>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- 个人信息 -->
+            <h1 class="text-4xl font-bold mb-2 tracking-wide text-white drop-shadow-lg">RobotCat</h1>
+            <p class="text-gray-300 text-sm mb-8 font-light leading-relaxed">
+                <span class="bg-white/10 px-2 py-1 rounded text-xs mr-1">DARKCLUB</span>
+                <span class="bg-white/10 px-2 py-1 rounded text-xs">DEVELOPER</span>
+                <br><br>"钟表可以回到起点，但已不是昨天"
+                <br>"A clock can return to its starting point, but it is no longer yesterday."
+            </p>
+
+            <!-- 倒计时 -->
+            <div class="mb-10 text-left bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="flex justify-between text-xs text-gray-300 mb-2 font-bold">
+                    <span>LEVEL 18 LOADING...</span>
+                    <span id="percentage-text" class="text-pink-400">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="progress-fill" class="progress-bar-fill"></div>
+                </div>
+                <div class="flex justify-between mt-2 text-[10px] text-gray-500 font-mono uppercase">
+                    <span>2008.06.17</span>
+                    <span>Target: 2026.06.17</span>
+                </div>
+                <div id="detailed-countdown"
+                    class="text-center mt-2 text-xs font-mono text-green-400 tracking-widest border-t border-white/5 pt-2">
+                    计算中...
+                </div>
+            </div>
+
+            <!-- 社交图标：Instagram、抖音、微信 (等距投影样式) -->
+            <div class="social-card flex justify-center lg:justify-start">
+                <ul>
+                    <li class="iso-pro">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <a href="https://www.instagram.com/sasu20080701" target="_blank" aria-label="Instagram">
+                            <svg class="social-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                                <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"></path>
+                            </svg>
+                        </a>
+                        <div class="social-text">Instagram</div>
+                    </li>
+                    <li class="iso-pro">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <a href="https://v.douyin.com/pJKyczI0QhE/" target="_blank" aria-label="抖音">
+                            <svg class="social-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                                <path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"></path>
+                            </svg>
+                        </a>
+                        <div class="social-text">抖音</div>
+                    </li>
+                    <li class="iso-pro">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <a href="#" onclick="showWeChat(); return false;" aria-label="微信">
+                            <svg class="social-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                <path d="M385.2 167.6c6.4 0 12.6.3 18.8 1.1C387.4 90.3 303.3 32 207.7 32 100.5 32 13 104.8 13 197.4c0 53.4 29.3 97.5 77.9 131.6l-19.3 58.6 68-34.1c24.4 4.8 43.8 9.7 68.2 9.7 6.2 0 12.1-.3 18.3-.8-4-12.9-6.2-26.6-6.2-40.8-.1-84.9 72.9-154 165.3-154zm-104.5-52.9c14.5 0 24.2 9.7 24.2 24.4 0 14.5-9.7 24.2-24.2 24.2-14.5 0-29.1-9.7-29.1-24.2 0-14.7 14.6-24.4 29.1-24.4zm-136.4 48.6c-14.5 0-29.1-9.7-29.1-24.2 0-14.8 14.6-24.4 29.1-24.4 14.5 0 24.2 9.7 24.2 24.4 0 14.5-9.7 24.2-24.2 24.2zm342.3 86.7c0-77.9-77.9-141.3-165.4-141.3-92.7 0-165.4 63.4-165.4 141.3S234 340 326.7 340c19.4 0 38.8-4.8 58.1-9.7l53.4 29.1-14.5-48.8c38.8-29.1 63.4-68.2 63.4-107.3zm-187.2-24.2c-9.7 0-19.4-9.7-19.4-19.4 0-9.7 9.7-19.4 19.4-19.4 14.5 0 24.2 9.7 24.2 19.4 0 9.7-9.7 19.4-24.2 19.4zm92.7 0c-9.7 0-19.4-9.7-19.4-19.4 0-9.7 9.7-19.4 19.4-19.4 14.5 0 24.2 9.7 24.2 19.4 0 9.7-9.7 19.4-24.2 19.4z"></path>
+                            </svg>
+                        </a>
+                        <div class="social-text">微信</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 右侧：时间 + 天气卡片 + 展示画廊 -->
+        <div id="right-column" class="hidden lg:flex lg:flex-1 lg:flex-col lg:gap-4 mt-8 lg:mt-0">
+            <!-- 库拉索时间 -->
+            <div class="curacao-time">
+                <div class="time-label">Curaçao Time</div>
+                <div class="time-display" id="curacao-time-display">--:--:--</div>
+                <div class="time-zone">UTC-4 (AST)</div>
+            </div>
+
+            <!-- Z2 天气卡片 -->
+            <div class="weather-card">
+                <div class="weather-container">
+                    <div class="cloud front">
+                        <span class="left-front"></span>
+                        <span class="right-front"></span>
+                    </div>
+                    <span class="sun sunshine"></span>
+                    <span class="sun"></span>
+                    <div class="cloud back">
+                        <span class="left-back"></span>
+                        <span class="right-back"></span>
+                    </div>
+                </div>
+                <div class="weather-header">
+                    <span>Curaçao<br>Caribbean</span>
+                    <span id="weather-date">Loading...</span>
+                </div>
+                <span class="temp" id="weather-temp">--°</span>
+                <div class="temp-scale">
+                    <span>Celcius</span>
+                </div>
+            </div>
+
+            <!-- 展示画廊 -->
+            <div class="relative h-64 rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-black/20">
+                <button id="gallery-prev-btn" class="gallery-nav-btn prev" aria-label="上一张">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div id="gallery-container" class="w-full h-full relative"></div>
+                <button id="gallery-next-btn" class="gallery-nav-btn next" aria-label="下一张">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <div id="gallery-indicators" class="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-10"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 音乐播放按钮 -->
+    <button id="music-button" class="music-button" aria-label="播放音乐" title="点击播放音乐">
+        <i class="fas fa-music"></i>
+    </button>
+
+    <!-- 音频元素 -->
+    <audio id="bg-audio" loop preload="auto">
+        <source src="H1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 移动端导航切换 -->
+    <div id="mobile-nav-switch" class="fixed bottom-8 left-0 right-0 z-40 flex justify-center lg:hidden">
+        <div class="radio-input">
+            <label>
+                <input type="radio" id="value-1" name="value-radio" value="1" checked />
+                <span>Info</span>
+            </label>
+            <label>
+                <input type="radio" id="value-2" name="value-radio" value="2" />
+                <span>Photo</span>
+            </label>
+            <span class="selection"></span>
+        </div>
+    </div>
+
+    <!-- 微信二维码弹窗 -->
+    <div id="wechat-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm"
+        onclick="closeWeChat()">
+        <div class="relative p-4 bg-white/10 rounded-2xl border border-white/20 shadow-2xl transform transition-all scale-100"
+            onclick="event.stopPropagation()">
+            <button onclick="closeWeChat()"
+                class="absolute -top-4 -right-4 w-8 h-8 bg-red-500 rounded-full text-white flex items-center justify-center hover:bg-red-600 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+            <img src="qrcodeimage.jpg" alt="WeChat QR Code" class="max-w-[80vw] max-h-[80vh] rounded-lg shadow-lg">
+            <p class="text-center text-white mt-4 font-bold tracking-wide">扫码添加微信</p>
+        </div>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // ==================== 画廊模块 ====================
+        const galleryItems = ['1001.jpg', '1002.mp4', '1003.jpg', '1004.jpg', '1005.jpg', '1006.jpg', '1007.jpg'];
+        let currentIndex = 0;
+        let autoPlayInterval;
+        const AUTO_PLAY_DELAY = 4000;
+
+        function initGallery() {
+            const container = document.getElementById('gallery-container');
+            const indicators = document.getElementById('gallery-indicators');
+            if (!container || !indicators) return;
+
+            container.innerHTML = '';
+            indicators.innerHTML = '';
+
+            galleryItems.forEach((src, index) => {
+                let element;
+                const isVideo = src.endsWith('.mp4');
+
+                if (isVideo) {
+                    element = document.createElement('video');
+                    element.src = src;
+                    element.muted = true;
+                    element.loop = true;
+                    element.playsInline = true;
+                    if (index === 0) element.play();
+                } else {
+                    element = document.createElement('img');
+                    element.src = src;
+                    element.alt = `Gallery Item ${index + 1}`;
+                }
+
+                element.className = `gallery-item ${index === 0 ? 'active' : ''}`;
+                container.appendChild(element);
+
+                const indicator = document.createElement('div');
+                indicator.className = `indicator ${index === 0 ? 'active' : ''}`;
+                indicator.onclick = () => goToItem(index);
+                indicators.appendChild(indicator);
+            });
+
+            startAutoPlay();
+            setupNavButtons();
+        }
+
+        function goToItem(index) {
+            const items = document.querySelectorAll('.gallery-item');
+            const indicators = document.querySelectorAll('.indicator');
+            if (!items.length || !indicators.length) return;
+
+            const currentItem = items[currentIndex];
+            if (currentItem.tagName === 'VIDEO') {
+                currentItem.pause();
+                currentItem.currentTime = 0;
+            }
+
+            items[currentIndex].classList.remove('active');
+            indicators[currentIndex].classList.remove('active');
+            currentIndex = index;
+            items[currentIndex].classList.add('active');
+            indicators[currentIndex].classList.add('active');
+
+            const newItem = items[currentIndex];
+            if (newItem.tagName === 'VIDEO') {
+                newItem.play().catch(e => console.log("Autoplay prevented:", e));
+            }
+
+            resetAutoPlay();
+        }
+
+        function nextItem() {
+            const nextIndex = (currentIndex + 1) % galleryItems.length;
+            goToItem(nextIndex);
+        }
+
+        function prevItem() {
+            const prevIndex = (currentIndex - 1 + galleryItems.length) % galleryItems.length;
+            goToItem(prevIndex);
+        }
+
+        function startAutoPlay() {
+            stopAutoPlay();
+            autoPlayInterval = setInterval(nextItem, AUTO_PLAY_DELAY);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) clearInterval(autoPlayInterval);
+        }
+
+        function resetAutoPlay() {
+            stopAutoPlay();
+            startAutoPlay();
+        }
+
+        function setupNavButtons() {
+            const prevBtn = document.getElementById('gallery-prev-btn');
+            const nextBtn = document.getElementById('gallery-next-btn');
+            if (prevBtn) prevBtn.addEventListener('click', prevItem);
+            if (nextBtn) nextBtn.addEventListener('click', nextItem);
+        }
+
+        initGallery();
+
+        // ==================== 倒计时模块 ====================
+        function updateProgress() {
+            const birthDate = new Date('2008-06-17T00:00:00');
+            const targetDate = new Date('2026-06-17T00:00:00');
+            const now = new Date();
+
+            const totalDuration = targetDate - birthDate;
+            const currentDuration = now - birthDate;
+            let percentage = (currentDuration / totalDuration) * 100;
+
+            if (percentage > 100) percentage = 100;
+            if (percentage < 0) percentage = 0;
+
+            const timeLeft = targetDate - now;
+
+            const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+            document.getElementById('progress-fill').style.width = percentage.toFixed(4) + '%';
+            document.getElementById('percentage-text').innerText = percentage.toFixed(4) + '%';
+
+            const detailedText = document.getElementById('detailed-countdown');
+            if (timeLeft > 0) {
+                const format = (n) => n < 10 ? `0${n}` : n;
+                detailedText.innerHTML = `还有 ${days}天 <span class="text-white">${format(hours)}</span>时 <span class="text-white">${format(minutes)}</span>分 <span class="text-white">${format(seconds)}</span>秒`;
+            } else {
+                detailedText.innerText = `LEVEL UP! 已达成 18 岁成就`;
+                detailedText.style.color = '#ff00cc';
+            }
+        }
+        updateProgress();
+        setInterval(updateProgress, 1000);
+
+        // ==================== 库拉索时间 ====================
+        function updateCuracaoTime() {
+            const timeDisplay = document.getElementById('curacao-time-display');
+            if (!timeDisplay) return;
+
+            // 库拉索时区: UTC-4 (大西洋标准时间)
+            const now = new Date();
+            const curacaoTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/Curacao' }));
+            
+            const hours = curacaoTime.getHours().toString().padStart(2, '0');
+            const minutes = curacaoTime.getMinutes().toString().padStart(2, '0');
+            const seconds = curacaoTime.getSeconds().toString().padStart(2, '0');
+            
+            timeDisplay.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // 初始化并每秒更新
+        updateCuracaoTime();
+        setInterval(updateCuracaoTime, 1000);
+
+        // ==================== 音乐播放控制 ====================
+        const MusicPlayer = {
+            button: null,
+            audio: null,
+            isPlaying: false,
+
+            init() {
+                this.button = document.getElementById('music-button');
+                this.audio = document.getElementById('bg-audio');
+
+                if (!this.button || !this.audio) return;
+
+                this.button.addEventListener('click', () => this.toggle());
+
+                // 音频结束事件（如果不循环）
+                this.audio.addEventListener('ended', () => {
+                    this.isPlaying = false;
+                    this.updateButtonState();
+                });
+
+                // 音频加载错误
+                this.audio.addEventListener('error', (e) => {
+                    console.warn('音频加载失败:', e);
+                    this.button.title = '音频文件加载失败';
+                    this.button.style.opacity = '0.5';
+                });
+            },
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.pause();
+                } else {
+                    this.play();
+                }
+            },
+
+            play() {
+                if (!this.audio) return;
+
+                this.audio.play().then(() => {
+                    this.isPlaying = true;
+                    this.updateButtonState();
+                }).catch(error => {
+                    console.warn('音频播放失败:', error);
+                });
+            },
+
+            pause() {
+                if (!this.audio) return;
+
+                this.audio.pause();
+                this.isPlaying = false;
+                this.updateButtonState();
+            },
+
+            updateButtonState() {
+                if (!this.button) return;
+
+                const icon = this.button.querySelector('i');
+                if (this.isPlaying) {
+                    this.button.classList.add('playing');
+                    this.button.title = '点击暂停音乐';
+                    if (icon) {
+                        icon.classList.remove('fa-music');
+                        icon.classList.add('fa-pause');
+                    }
+                } else {
+                    this.button.classList.remove('playing');
+                    this.button.title = '点击播放音乐';
+                    if (icon) {
+                        icon.classList.remove('fa-pause');
+                        icon.classList.add('fa-music');
+                    }
+                }
+            }
+        };
+
+        // 初始化音乐播放器
+        MusicPlayer.init();
+
+        // ==================== 库拉索实时天气 ====================
+        const CURACAO_LAT = 12.1696;
+        const CURACAO_LON = -68.9900;
+
+        async function fetchCuracaoWeather() {
+            const dateEl = document.getElementById('weather-date');
+            const tempEl = document.getElementById('weather-temp');
+            
+            // 更新日期
+            if (dateEl) {
+                const now = new Date();
+                const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                               'July', 'August', 'September', 'October', 'November', 'December'];
+                const month = months[now.getMonth()];
+                const day = now.getDate();
+                dateEl.textContent = `${month} ${day}`;
+            }
+
+            try {
+                // 使用 Open-Meteo API 获取库拉索实时天气（免费，无需 API key）
+                const apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${CURACAO_LAT}&longitude=${CURACAO_LON}&current=temperature_2m,weather_code&timezone=America/Curacao`;
+                
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error('Weather API error');
+                
+                const data = await response.json();
+                
+                if (tempEl && data.current && data.current.temperature_2m !== undefined) {
+                    const temp = Math.round(data.current.temperature_2m);
+                    tempEl.textContent = `${temp}°`;
+                }
+
+                console.log('库拉索天气数据:', data.current);
+            } catch (error) {
+                console.warn('获取天气数据失败，使用模拟数据:', error);
+                // 失败时使用模拟数据
+                if (tempEl) {
+                    const hour = new Date().getHours();
+                    let temp;
+                    if (hour >= 6 && hour < 18) {
+                        temp = Math.floor(Math.random() * 3) + 28; // 库拉索白天通常 28-31°C
+                    } else {
+                        temp = Math.floor(Math.random() * 3) + 25; // 夜间 25-28°C
+                    }
+                    tempEl.textContent = `${temp}°`;
+                }
+            }
+        }
+
+        // 初始加载天气
+        fetchCuracaoWeather();
+        // 每 10 分钟更新一次
+        setInterval(fetchCuracaoWeather, 10 * 60 * 1000);
+
+        // ==================== 微信弹窗 ====================
+        window.showWeChat = () => {
+            const modal = document.getElementById('wechat-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        window.closeWeChat = () => {
+            const modal = document.getElementById('wechat-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        // ESC关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeWeChat();
+        });
+
+        // ==================== 移动端导航 ====================
+        const leftColumn = document.getElementById('left-column');
+        const rightColumn = document.getElementById('right-column');
+        const radios = document.getElementsByName('value-radio');
+
+        radios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === '1') {
+                    leftColumn.classList.remove('hidden');
+                    rightColumn.classList.add('hidden');
+                } else {
+                    leftColumn.classList.add('hidden');
+                    rightColumn.classList.remove('hidden');
+                }
+            });
+        });
+
+        // ==================== Three.js 3D背景 ====================
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x2a0845, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const geometries = [
+            new THREE.BoxGeometry(1, 1, 1),
+            new THREE.ConeGeometry(0.8, 1.5, 4),
+            new THREE.TorusGeometry(0.8, 0.3, 16, 100),
+            new THREE.OctahedronGeometry(1),
+            new THREE.SphereGeometry(0.8, 32, 32)
+        ];
+
+        const colors = [0xFF00CC, 0x3333FF, 0x00FF99, 0xFFCC00, 0x00FFFF];
+
+        const shapes = [];
+        const shapeCount = 80;
+
+        for (let i = 0; i < shapeCount; i++) {
+            const randomGeo = geometries[Math.floor(Math.random() * geometries.length)];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            const material = new THREE.MeshStandardMaterial({
+                color: randomColor,
+                roughness: 0.4,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const mesh = new THREE.Mesh(randomGeo, material);
+            mesh.position.x = (Math.random() - 0.5) * 80;
+            mesh.position.y = (Math.random() - 0.5) * 80;
+            mesh.position.z = (Math.random() - 0.5) * 50 - 10;
+
+            const scale = Math.random() * 1.5 + 0.5;
+            mesh.scale.set(scale, scale, scale);
+
+            mesh.rotation.x = Math.random() * Math.PI;
+            mesh.rotation.y = Math.random() * Math.PI;
+
+            mesh.userData = {
+                rotSpeedX: (Math.random() - 0.5) * 0.02,
+                rotSpeedY: (Math.random() - 0.5) * 0.02,
+                floatSpeed: (Math.random() * 0.02) + 0.005,
+                initialY: mesh.position.y
+            };
+
+            scene.add(mesh);
+            shapes.push(mesh);
+        }
+
+        const ambientLight = new THREE.AmbientLight(0x404040, 3);
+        scene.add(ambientLight);
+
+        const dirLight1 = new THREE.DirectionalLight(0x3333ff, 2);
+        dirLight1.position.set(10, 10, 5);
+        scene.add(dirLight1);
+
+        const pointLight = new THREE.PointLight(0xff00cc, 3, 50);
+        pointLight.position.set(-10, -10, 10);
+        scene.add(pointLight);
+
+        camera.position.z = 20;
+
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.05;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.05;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            camera.position.x += (mouseX * 0.2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            shapes.forEach(mesh => {
+                mesh.rotation.x += mesh.userData.rotSpeedX;
+                mesh.rotation.y += mesh.userData.rotSpeedY;
+                mesh.position.y += mesh.userData.floatSpeed;
+                if (mesh.position.y > 40) mesh.position.y = -40;
+            });
+
+            scene.rotation.z += 0.0005;
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+
+</html>
